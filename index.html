@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Carbon Footprint Calculator — Campus Sustainability Analytics</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --forest: #1B5E3B;
@@ -31,6 +31,25 @@
       --font: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
+    [data-theme="dark"] {
+      --forest: #2E8B57;
+      --forest-dark: #236B43;
+      --emerald: #52B788;
+      --emerald-light: rgba(46, 139, 87, 0.22);
+      --bg: #0C130E;
+      --surface: #142017;
+      --surface-subtle: #1C2E21;
+      --border: #284030;
+      --ink: #ECF4EF;
+      --muted: #8EA495;
+      --danger: #EF5350;
+      --danger-bg: rgba(239, 83, 80, 0.15);
+      --warning: #F59E0B;
+      --warning-bg: rgba(245, 158, 11, 0.15);
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+      --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4), 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
     * {
       box-sizing: border-box;
     }
@@ -42,6 +61,7 @@
       color: var(--ink);
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
+      transition: background-color 0.3s ease, color 0.3s ease;
     }
 
     /* Flowing Stars Background Animation */
@@ -65,23 +85,24 @@
       animation: fallStars linear infinite;
     }
 
+    [data-theme="dark"] .star {
+      color: rgba(82, 183, 136, 0.45);
+    }
+
     @keyframes fallStars {
       0% {
         transform: translateY(-20px) rotate(0deg) scale(0.8);
         opacity: 0;
       }
-      15% {
-        opacity: 0.7;
-      }
-      85% {
-        opacity: 0.7;
-      }
+      15% { opacity: 0.7; }
+      85% { opacity: 0.7; }
       100% {
         transform: translateY(105vh) rotate(360deg) scale(1.1);
         opacity: 0;
       }
     }
 
+    /* App Shell Layout */
     .app-shell {
       display: flex;
       min-height: 100vh;
@@ -89,54 +110,59 @@
       z-index: 2;
     }
 
-    /* Sidebar Navigation */
+    /* Left Sidebar Navbar */
     .sidebar {
       width: 268px;
-      background-color: var(--forest);
-      color: #FFFFFF;
+      background-color: var(--surface);
+      border-right: 1px solid var(--border);
+      color: var(--ink);
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
-      transition: transform 0.25s ease;
+      transition: transform 0.25s ease, background-color 0.3s ease, border-color 0.3s ease;
       z-index: 40;
     }
 
     .sidebar-brand {
-      padding: 24px 20px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 22px 20px;
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       gap: 12px;
+      cursor: pointer;
     }
 
     .brand-logo {
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       border-radius: 10px;
-      background-color: var(--emerald);
+      background: linear-gradient(135deg, var(--forest) 0%, var(--emerald) 100%);
       display: flex;
       align-items: center;
       justify-content: center;
+      color: #FFFFFF;
       flex-shrink: 0;
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+      box-shadow: 0 2px 8px rgba(46, 139, 87, 0.3);
     }
 
     .brand-title {
-      font-weight: 700;
-      font-size: 15px;
+      font-weight: 800;
+      font-size: 16px;
       letter-spacing: -0.01em;
-      line-height: 1.25;
+      line-height: 1.2;
       margin: 0;
+      color: var(--ink);
     }
 
     .brand-subtitle {
-      font-size: 12px;
-      color: rgba(255, 255, 255, 0.72);
-      margin: 2px 0 0 0;
+      font-size: 11px;
+      color: var(--muted);
+      margin: 1px 0 0 0;
+      font-weight: 500;
     }
 
     .sidebar-nav {
-      padding: 20px 12px;
+      padding: 20px 14px;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -145,11 +171,11 @@
 
     .nav-section-label {
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: rgba(255, 255, 255, 0.55);
-      padding: 0 12px 8px;
+      color: var(--muted);
+      padding: 0 10px 8px;
     }
 
     .nav-btn {
@@ -161,52 +187,33 @@
       border-radius: 10px;
       border: none;
       background: transparent;
-      color: rgba(255, 255, 255, 0.82);
+      color: var(--muted);
       font-family: inherit;
       font-size: 14px;
-      font-weight: 500;
+      font-weight: 600;
       text-align: left;
       cursor: pointer;
-      transition: background-color 0.18s ease, color 0.18s ease;
+      transition: background-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
     }
 
     .nav-btn:hover {
-      background-color: rgba(255, 255, 255, 0.1);
-      color: #FFFFFF;
-    }
-
-    .nav-btn:focus-visible {
-      outline: 2px solid #FFFFFF;
-      outline-offset: -2px;
+      background-color: var(--surface-subtle);
+      color: var(--ink);
+      transform: translateX(2px);
     }
 
     .nav-btn.active {
-      background-color: var(--emerald);
-      color: #FFFFFF;
-      font-weight: 600;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+      background-color: var(--emerald-light);
+      color: var(--forest);
+      font-weight: 700;
     }
 
     .sidebar-footer {
       padding: 16px 20px;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      border-top: 1px solid var(--border);
       font-size: 12px;
-      color: rgba(255, 255, 255, 0.75);
-      background-color: rgba(0, 0, 0, 0.12);
-    }
-
-    .sample-badge-sidebar {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 8px;
-      background-color: rgba(46, 139, 87, 0.35);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 600;
-      color: #FFFFFF;
-      margin-bottom: 6px;
+      color: var(--muted);
+      background-color: var(--surface-subtle);
     }
 
     /* Main Content Area */
@@ -217,11 +224,11 @@
       min-width: 0;
     }
 
-    /* Top Header */
+    /* Top App Header Bar */
     .app-header {
       background-color: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 16px 28px;
+      padding: 14px 28px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -229,6 +236,7 @@
       position: sticky;
       top: 0;
       z-index: 20;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
     }
 
     .header-left {
@@ -237,48 +245,65 @@
       gap: 12px;
     }
 
-    .mobile-menu-btn {
-      display: none;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px;
-      color: var(--ink);
-      cursor: pointer;
-    }
-
     .page-title {
-      font-size: 20px;
-      font-weight: 700;
+      font-size: 18px;
+      font-weight: 800;
       margin: 0;
       color: var(--ink);
       letter-spacing: -0.01em;
     }
 
     .page-subtitle {
-      font-size: 13px;
+      font-size: 12px;
       color: var(--muted);
       margin: 2px 0 0 0;
     }
 
+    /* Top Right Corner Action Group */
     .header-right {
       display: flex;
       align-items: center;
       gap: 12px;
-      flex-wrap: wrap;
     }
 
-    .pill-badge {
+    .top-right-home-btn {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      background-color: var(--emerald-light);
-      color: var(--forest);
-      border: 1px solid rgba(27, 94, 59, 0.2);
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--forest) 0%, var(--emerald) 100%);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(46, 139, 87, 0.3);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .top-right-home-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(46, 139, 87, 0.4);
+    }
+
+    .theme-toggle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--surface-subtle);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .theme-toggle-btn:hover {
+      transform: scale(1.05);
+      border-color: var(--emerald);
     }
 
     .content-container {
@@ -289,7 +314,7 @@
       flex: 1;
     }
 
-    /* Page View Transitions & Motion Effects */
+    /* View Transitions */
     .page-view {
       display: none;
       opacity: 0;
@@ -315,12 +340,6 @@
       }
     }
 
-    @keyframes pulseGlow {
-      0% { box-shadow: 0 0 0 0 rgba(46, 139, 87, 0.45); }
-      70% { box-shadow: 0 0 0 10px rgba(46, 139, 87, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(46, 139, 87, 0); }
-    }
-
     @keyframes valUpdatePulse {
       0% { transform: scale(1); }
       40% { transform: scale(1.06); color: var(--emerald); }
@@ -329,6 +348,163 @@
 
     .val-updated {
       animation: valUpdatePulse 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Animated Glowing Border Lines */
+    @keyframes animatedBorderGradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .glow-border-card {
+      position: relative;
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+      z-index: 1;
+      border: 1px solid var(--border);
+    }
+
+    .glow-border-card::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: calc(var(--radius) + 2px);
+      background: linear-gradient(90deg, #1B5E3B, #2E8B57, #52B788, #2E8B57, #1B5E3B);
+      background-size: 300% 300%;
+      animation: animatedBorderGradient 4s ease infinite;
+      z-index: -1;
+      opacity: 0.75;
+      transition: opacity 0.3s ease;
+    }
+
+    .glow-border-card:hover::before {
+      opacity: 1;
+      filter: blur(2px);
+    }
+
+    .glow-btn {
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .glow-btn::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+      transform: rotate(45deg) translateY(-100%);
+      transition: transform 0.6s ease;
+    }
+
+    .glow-btn:hover::after {
+      transform: rotate(45deg) translateY(100%);
+    }
+
+    /* Hero Landing Page Styles */
+    .hero-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 30px 20px 20px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background-color: var(--emerald-light);
+      color: var(--forest);
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid rgba(46, 139, 87, 0.3);
+      margin-bottom: 24px;
+    }
+
+    .hero-title {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.18;
+      margin: 0 0 18px 0;
+    }
+
+    .hero-title span {
+      background: linear-gradient(135deg, var(--forest) 0%, var(--emerald) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 680px;
+      margin: 0 0 36px 0;
+      line-height: 1.6;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 48px;
+    }
+
+    .btn-hero-primary {
+      padding: 14px 32px;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--forest) 0%, var(--emerald) 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 16px rgba(46, 139, 87, 0.35);
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-hero-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 22px rgba(46, 139, 87, 0.45);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 22px;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .feature-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      text-align: left;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
     }
 
     /* Cards & Grid Layouts */
@@ -437,7 +613,7 @@
     .activity-field:focus-within {
       border-color: var(--emerald);
       background-color: var(--surface);
-      box-shadow: 0 0 0 3px rgba(46, 139, 87, 0.12);
+      box-shadow: 0 0 0 3px rgba(46, 139, 87, 0.14);
     }
 
     .activity-field.has-error {
@@ -590,15 +766,6 @@
       background-color: var(--forest-dark);
     }
 
-    .btn-emerald {
-      background-color: var(--emerald);
-      color: #FFFFFF;
-    }
-
-    .btn-emerald:hover {
-      background-color: var(--forest);
-    }
-
     .btn-secondary {
       background-color: var(--surface);
       color: var(--ink);
@@ -607,7 +774,7 @@
 
     .btn-secondary:hover {
       background-color: var(--surface-subtle);
-      border-color: #C5D3CA;
+      border-color: var(--emerald);
     }
 
     .btn-sm {
@@ -638,7 +805,7 @@
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: rgba(255, 255, 255, 0.8);
+      color: rgba(255, 255, 255, 0.85);
       margin: 0 0 6px 0;
     }
 
@@ -663,7 +830,7 @@
     }
 
     .preview-mini-list {
-      background-color: rgba(0, 0, 0, 0.16);
+      background-color: rgba(0, 0, 0, 0.18);
       border-radius: 10px;
       padding: 12px 14px;
       display: flex;
@@ -679,7 +846,7 @@
     }
 
     .preview-mini-name {
-      color: rgba(255, 255, 255, 0.85);
+      color: rgba(255, 255, 255, 0.88);
     }
 
     .preview-mini-val {
@@ -725,6 +892,7 @@
       justify-content: center;
       flex-shrink: 0;
       margin-top: 1px;
+      font-weight: 700;
     }
 
     /* Summary KPI Grid (Results Page) */
@@ -872,7 +1040,7 @@
     .progress-track {
       width: 100%;
       height: 8px;
-      background-color: #E2EBE5;
+      background-color: var(--surface-subtle);
       border-radius: 999px;
       overflow: hidden;
     }
@@ -1116,6 +1284,16 @@
       transform: translateY(0);
     }
 
+    .mobile-menu-btn {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
     /* Mobile Overlay */
     .sidebar-backdrop {
       display: none;
@@ -1152,16 +1330,16 @@
         display: inline-flex;
       }
       .app-header {
-        padding: 14px 18px;
+        padding: 12px 16px;
       }
       .content-container {
-        padding: 18px;
+        padding: 20px 16px;
       }
-      .charts-grid {
+      .charts-grid, .scenarios-grid {
         grid-template-columns: 1fr;
       }
-      .scenarios-grid {
-        grid-template-columns: 1fr;
+      .hero-title {
+        font-size: 28px;
       }
     }
   </style>
@@ -1174,9 +1352,9 @@
     <!-- Mobile Sidebar Backdrop -->
     <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
 
-    <!-- Component: Sidebar -->
-    <aside id="sidebar" class="sidebar" aria-label="Main Navigation">
-      <div class="sidebar-brand">
+    <!-- Left Sidebar Navbar -->
+    <aside id="sidebar" class="sidebar" aria-label="Main Left Navigation">
+      <div class="sidebar-brand" id="sidebarBrandBtn">
         <div class="brand-logo" aria-hidden="true">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
@@ -1189,31 +1367,38 @@
         </div>
       </div>
 
-      <nav class="sidebar-nav">
-        <div class="nav-section-label">Navigation</div>
-        <button type="button" class="nav-btn active" data-page="calculator">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>
+      <nav class="sidebar-nav" aria-label="Left Sidebar Menu">
+        <div class="nav-section-label">Navigation Menu</div>
+        <button type="button" class="nav-btn active" data-page="home">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+          <span>Home</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-page="calculator">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/>
           </svg>
           <span>1. Calculator</span>
         </button>
 
         <button type="button" class="nav-btn" data-page="results">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>
           </svg>
           <span>2. Results Dashboard</span>
         </button>
 
         <button type="button" class="nav-btn" data-page="compare">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/>
           </svg>
           <span>3. Compare Scenarios</span>
         </button>
 
         <button type="button" class="nav-btn" data-page="methodology">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
           </svg>
           <span>4. Methodology</span>
@@ -1221,44 +1406,122 @@
       </nav>
 
       <div class="sidebar-footer">
-        <div class="sample-badge-sidebar">
-          <span>Illustrative Demo Mode</span>
-        </div>
-        <div>Designed for college students, sustainability learners &amp; campus eco-clubs.</div>
+        <div>Campus Sustainability Analytics Platform</div>
       </div>
     </aside>
 
-    <!-- Main Wrapper -->
+    <!-- Main Content Wrapper -->
     <div class="main-wrapper">
-      <!-- Component: Header -->
+      <!-- Top App Header Bar -->
       <header class="app-header">
         <div class="header-left">
-          <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Open Navigation Menu">
+          <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle Mobile Menu">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
             </svg>
           </button>
           <div>
-            <h2 id="headerTitle" class="page-title">Weekly Carbon Footprint Calculator</h2>
-            <p id="headerSubtitle" class="page-subtitle">Enter your weekly electricity, transportation, and waste quantities to estimate emissions in kg CO₂e.</p>
+            <h2 id="headerTitle" class="page-title">Campus Carbon Footprint Analytics</h2>
+            <p id="headerSubtitle" class="page-subtitle">Welcome! Track, analyze, and reduce campus weekly greenhouse gas emissions.</p>
           </div>
         </div>
+
+        <!-- Top Right Corner Action Group (Top Right Home Option & Theme Switcher) -->
         <div class="header-right">
-          <span class="pill-badge" title="Illustrative sample data and demonstration emission factors">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+          <!-- Top Right Home Button -->
+          <button type="button" id="topRightHomeBtn" class="top-right-home-btn" title="Navigate to Home Page">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
             </svg>
-            <span id="dataStateBadge">Illustrative Sample Data Loaded</span>
-          </span>
+            <span>Home</span>
+          </button>
+
+          <!-- Theme Change Toggle Button (Dark / Light) -->
+          <button type="button" id="themeToggleBtn" class="theme-toggle-btn" title="Toggle Light/Dark Theme" aria-label="Toggle Light/Dark Theme">
+            <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;">
+              <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+            <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </button>
         </div>
       </header>
 
       <!-- Main Content Container -->
       <main class="content-container">
         <!-- ==========================================
+             PAGE 0: HOME LANDING PAGE
+             ========================================== -->
+        <section id="page-home" class="page-view active" aria-label="Home Overview">
+          <div class="hero-container">
+            <div class="hero-badge">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><path d="m12 8 4 4-4 4"/><path d="M8 12h8"/>
+              </svg>
+              <span>Campus Sustainability Analytics Platform</span>
+            </div>
+
+            <h1 class="hero-title">
+              Track, Analyze &amp; Reduce Your <span>Carbon Footprint</span>
+            </h1>
+
+            <p class="hero-subtitle">
+              Designed for college students, sustainability learners, and campus eco-clubs to compute weekly carbon emissions in kg CO₂e, analyze category breakdowns, and test lower-impact lifestyle scenarios.
+            </p>
+
+            <div class="hero-cta-group">
+              <button type="button" id="heroStartBtn" class="btn-hero-primary glow-btn glow-border-card">
+                <span>Start Calculator</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+                </svg>
+              </button>
+
+              <button type="button" id="heroMethodologyBtn" class="btn btn-secondary" style="padding:14px 24px;border-radius:12px;font-size:15px;">
+                <span>View Methodology</span>
+              </button>
+            </div>
+
+            <!-- Nexora-Style Feature Cards Grid -->
+            <div class="features-grid">
+              <div class="feature-card glow-border-card">
+                <div class="cat-icon-box" style="margin-bottom:14px;">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/>
+                  </svg>
+                </div>
+                <h3 style="font-size:16px;font-weight:700;margin:0 0 6px 0;">1. Input Activities</h3>
+                <p style="font-size:13px;color:var(--muted);margin:0;line-height:1.5;">Enter weekly kWh electricity, car travel km, public transport km, and landfill waste kg with live validation.</p>
+              </div>
+
+              <div class="feature-card glow-border-card">
+                <div class="cat-icon-box" style="margin-bottom:14px;">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/>
+                  </svg>
+                </div>
+                <h3 style="font-size:16px;font-weight:700;margin:0 0 6px 0;">2. Dynamic Analytics</h3>
+                <p style="font-size:13px;color:var(--muted);margin:0;line-height:1.5;">Inspect interactive SVG Doughnut charts, bar charts, and category breakdowns calculated live.</p>
+              </div>
+
+              <div class="feature-card glow-border-card">
+                <div class="cat-icon-box" style="margin-bottom:14px;">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/>
+                  </svg>
+                </div>
+                <h3 style="font-size:16px;font-weight:700;margin:0 0 6px 0;">3. Compare Lifestyle</h3>
+                <p style="font-size:13px;color:var(--muted);margin:0;line-height:1.5;">Test alternative lower-impact habits side-by-side to measure exact kg CO₂e savings and percentage reductions.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
              PAGE 1: CALCULATOR
              ========================================== -->
-        <section id="page-calculator" class="page-view active" aria-labelledby="headerTitle">
+        <section id="page-calculator" class="page-view" aria-label="Weekly Carbon Footprint Calculator">
           <div class="calc-layout">
             <!-- Component: CalculatorForm -->
             <div class="card">
@@ -1820,10 +2083,35 @@
     (function () {
       'use strict';
 
-      // Storage Key for localStorage persistence
+      // Storage Keys
       const STORAGE_KEY = 'campus_carbon_calculator_v1';
+      const THEME_STORAGE_KEY = 'campus_carbon_theme_v1';
 
-      // Demonstration Emission Factors (as required by specification)
+      // Page Header Metadata
+      const PAGE_META = {
+        home: {
+          title: 'Campus Carbon Footprint Analytics',
+          subtitle: 'Welcome! Track, analyze, and reduce campus weekly greenhouse gas emissions.'
+        },
+        calculator: {
+          title: 'Weekly Carbon Footprint Calculator',
+          subtitle: 'Enter your weekly electricity, transportation, and waste quantities to estimate emissions in kg CO₂e.'
+        },
+        results: {
+          title: 'Carbon Emissions Results Dashboard',
+          subtitle: 'Detailed breakdown of your weekly carbon footprint across activities and categories.'
+        },
+        compare: {
+          title: 'Compare Lifestyle Scenarios (Scenario A vs. Scenario B)',
+          subtitle: 'Simulate lower-impact habits and measure exact weekly kg CO₂e and percentage reductions.'
+        },
+        methodology: {
+          title: 'Calculation Methodology & Emission Factors',
+          subtitle: 'Transparent documentation of formulas, illustrative demo factors, and CO₂e accounting.'
+        }
+      };
+
+      // Demonstration Emission Factors
       const EMISSION_FACTORS = {
         electricity: {
           id: 'electricity',
@@ -1859,7 +2147,7 @@
         }
       };
 
-      // Default Illustrative Sample Data (Includes 10 km car travel = 1.00 kg CO2e demonstration)
+      // Default Illustrative Sample Data
       const DEFAULT_STATE = {
         scenarioA: {
           electricity: 25,
@@ -1900,18 +2188,14 @@
               };
             }
           }
-        } catch (e) {
-          // Ignore storage errors in sandboxed contexts
-        }
+        } catch (e) {}
         return JSON.parse(JSON.stringify(DEFAULT_STATE));
       }
 
       function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-        } catch (e) {
-          // Best-effort storage
-        }
+        } catch (e) {}
       }
 
       function sanitizeNum(val, fallback) {
@@ -1921,6 +2205,37 @@
 
       function formatKg(val) {
         return Number(val || 0).toFixed(2);
+      }
+
+      // Theme Management (Light / Dark Mode Toggle)
+      function initTheme() {
+        const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'light';
+        setTheme(savedTheme);
+      }
+
+      function setTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        try {
+          localStorage.setItem(THEME_STORAGE_KEY, theme);
+        } catch (e) {}
+        const sun = document.getElementById('themeIconSun');
+        const moon = document.getElementById('themeIconMoon');
+        if (sun && moon) {
+          if (theme === 'dark') {
+            sun.style.display = 'block';
+            moon.style.display = 'none';
+          } else {
+            sun.style.display = 'none';
+            moon.style.display = 'block';
+          }
+        }
+      }
+
+      function toggleTheme() {
+        const current = document.documentElement.getAttribute('data-theme') || 'light';
+        const next = current === 'dark' ? 'light' : 'dark';
+        setTheme(next);
+        showToast(`Switched to ${next === 'dark' ? 'Dark' : 'Light'} theme`);
       }
 
       // Compute emissions for a scenario object
@@ -1973,7 +2288,7 @@
         const toast = document.createElement('div');
         toast.className = 'toast';
         toast.innerHTML = `
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#95D5B2" stroke-width="2.5">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#52B788" stroke-width="2.5">
             <polyline points="20 6 9 17 4 12"/>
           </svg>
           <span>${message}</span>
@@ -1988,26 +2303,7 @@
         }, 2800);
       }
 
-      // Page Navigation Metadata
-      const PAGE_META = {
-        calculator: {
-          title: 'Weekly Carbon Footprint Calculator',
-          subtitle: 'Enter your weekly electricity, transportation, and waste quantities to estimate emissions in kg CO₂e.'
-        },
-        results: {
-          title: 'Carbon Emissions Results Dashboard',
-          subtitle: 'Detailed breakdown of your weekly carbon footprint across activities and categories.'
-        },
-        compare: {
-          title: 'Compare Lifestyle Scenarios (Scenario A vs. Scenario B)',
-          subtitle: 'Simulate lower-impact habits and measure exact weekly kg CO₂e and percentage reductions.'
-        },
-        methodology: {
-          title: 'Calculation Methodology & Emission Factors',
-          subtitle: 'Transparent documentation of formulas, illustrative demo factors, and CO₂e accounting.'
-        }
-      };
-
+      // Page Navigation
       function switchPage(pageId) {
         document.querySelectorAll('.page-view').forEach((sec) => {
           sec.classList.toggle('active', sec.id === 'page-' + pageId);
@@ -2016,19 +2312,25 @@
           btn.classList.toggle('active', btn.getAttribute('data-page') === pageId);
         });
 
-        const meta = PAGE_META[pageId] || PAGE_META.calculator;
-        document.getElementById('headerTitle').textContent = meta.title;
-        document.getElementById('headerSubtitle').textContent = meta.subtitle;
+        const meta = PAGE_META[pageId] || PAGE_META.home;
+        const titleEl = document.getElementById('headerTitle');
+        const subEl = document.getElementById('headerSubtitle');
+        if (titleEl) titleEl.textContent = meta.title;
+        if (subEl) subEl.textContent = meta.subtitle;
 
-        // Close mobile menu if open
-        document.getElementById('sidebar').classList.remove('open');
-        document.getElementById('sidebarBackdrop').classList.remove('open');
+        // Close mobile drawer if open
+        const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('sidebarBackdrop');
+        if (sidebar) sidebar.classList.remove('open');
+        if (backdrop) backdrop.classList.remove('open');
 
-        // Re-render views to keep everything fresh
+        // Scroll top smooth
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
         renderAll();
       }
 
-      // Validate and parse an input element
+      // Validate input
       function readValidatedInput(inputEl, wrapperEl) {
         const raw = inputEl.value.trim();
         if (raw === '') {
@@ -2044,7 +2346,7 @@
         return { valid: true, value: num };
       }
 
-      // Sync DOM inputs from appState
+      // Sync DOM inputs
       function syncInputsFromState() {
         ['electricity', 'car', 'transit', 'waste'].forEach((key) => {
           const inA = document.getElementById('input-' + key);
@@ -2070,7 +2372,7 @@
         if (totalEl) {
           totalEl.textContent = formatKg(calcA.totalKg);
           totalEl.classList.remove('val-updated');
-          void totalEl.offsetWidth; // Trigger reflow for animation restart
+          void totalEl.offsetWidth;
           totalEl.classList.add('val-updated');
         }
 
@@ -2154,12 +2456,17 @@
           `;
         }).join('');
 
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const textInk = isDark ? '#ECF4EF' : '#112218';
+        const textMuted = isDark ? '#8EA495' : '#54685C';
+        const circleBg = isDark ? '#284030' : '#E6EFE9';
+
         container.innerHTML = `
           <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="Doughnut chart of weekly carbon emissions">
-            <circle cx="${size / 2}" cy="${size / 2}" r="${radius}" fill="transparent" stroke="#E6EFE9" stroke-width="${strokeWidth}"></circle>
+            <circle cx="${size / 2}" cy="${size / 2}" r="${radius}" fill="transparent" stroke="${circleBg}" stroke-width="${strokeWidth}"></circle>
             ${circlesHtml}
-            <text x="50%" y="47%" text-anchor="middle" fill="#112218" font-size="20" font-weight="700">${formatKg(total)}</text>
-            <text x="50%" y="59%" text-anchor="middle" fill="#54685C" font-size="11" font-weight="600">kg CO₂e</text>
+            <text x="50%" y="47%" text-anchor="middle" fill="${textInk}" font-size="20" font-weight="700">${formatKg(total)}</text>
+            <text x="50%" y="59%" text-anchor="middle" fill="${textMuted}" font-size="11" font-weight="600">kg CO₂e</text>
           </svg>
           <div class="legend-list">${legendHtml}</div>
         `;
@@ -2336,8 +2643,46 @@
 
       // Event Listeners Setup
       function initEvents() {
-        // Sidebar navigation
-        document.querySelectorAll('.nav-btn').forEach((btn) => {
+        // Theme toggle button click
+        const themeBtn = document.getElementById('themeToggleBtn');
+        if (themeBtn) {
+          themeBtn.addEventListener('click', toggleTheme);
+        }
+
+        // Top Right Home Button click
+        const trHomeBtn = document.getElementById('topRightHomeBtn');
+        if (trHomeBtn) {
+          trHomeBtn.addEventListener('click', () => {
+            switchPage('home');
+          });
+        }
+
+        // Sidebar Brand Logo click
+        const sbBrandBtn = document.getElementById('sidebarBrandBtn');
+        if (sbBrandBtn) {
+          sbBrandBtn.addEventListener('click', () => {
+            switchPage('home');
+          });
+        }
+
+        // Hero CTA Start Calculator button
+        const heroStartBtn = document.getElementById('heroStartBtn');
+        if (heroStartBtn) {
+          heroStartBtn.addEventListener('click', () => {
+            switchPage('calculator');
+            showToast('Calculator active! Enter your weekly activities.');
+          });
+        }
+
+        const heroMethodologyBtn = document.getElementById('heroMethodologyBtn');
+        if (heroMethodologyBtn) {
+          heroMethodologyBtn.addEventListener('click', () => {
+            switchPage('methodology');
+          });
+        }
+
+        // Left sidebar navigation items
+        document.querySelectorAll('.sidebar-nav .nav-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             const page = btn.getAttribute('data-page');
             if (page) switchPage(page);
@@ -2348,13 +2693,11 @@
         const mobileBtn = document.getElementById('mobileMenuBtn');
         const sidebar = document.getElementById('sidebar');
         const backdrop = document.getElementById('sidebarBackdrop');
-        if (mobileBtn) {
+        if (mobileBtn && sidebar && backdrop) {
           mobileBtn.addEventListener('click', () => {
             sidebar.classList.toggle('open');
             backdrop.classList.toggle('open');
           });
-        }
-        if (backdrop) {
           backdrop.addEventListener('click', () => {
             sidebar.classList.remove('open');
             backdrop.classList.remove('open');
@@ -2365,106 +2708,124 @@
         ['electricity', 'car', 'transit', 'waste'].forEach((key) => {
           const inputEl = document.getElementById('input-' + key);
           const wrapperEl = document.getElementById('field-' + key);
-          inputEl.addEventListener('input', () => {
-            const check = readValidatedInput(inputEl, wrapperEl);
-            if (check.valid) {
-              appState.scenarioA[key] = check.value;
-              saveState();
-              renderAll();
-            }
-          });
+          if (inputEl) {
+            inputEl.addEventListener('input', () => {
+              const check = readValidatedInput(inputEl, wrapperEl);
+              if (check.valid) {
+                appState.scenarioA[key] = check.value;
+                saveState();
+                renderAll();
+              }
+            });
+          }
         });
 
         // Live input listeners for Scenario B
         ['electricity', 'car', 'transit', 'waste'].forEach((key) => {
           const inputEl = document.getElementById('scenB-' + key);
           const wrapperEl = document.getElementById('field-scenB-' + key);
-          inputEl.addEventListener('input', () => {
-            const check = readValidatedInput(inputEl, wrapperEl);
-            if (check.valid) {
-              appState.scenarioB[key] = check.value;
-              saveState();
-              renderAll();
-            }
-          });
+          if (inputEl) {
+            inputEl.addEventListener('input', () => {
+              const check = readValidatedInput(inputEl, wrapperEl);
+              if (check.valid) {
+                appState.scenarioB[key] = check.value;
+                saveState();
+                renderAll();
+              }
+            });
+          }
         });
 
         // Calculator Form Submit -> Calculate & Go to Results
-        document.getElementById('calculatorForm').addEventListener('submit', (e) => {
-          e.preventDefault();
-          let allValid = true;
-          ['electricity', 'car', 'transit', 'waste'].forEach((key) => {
-            const inputEl = document.getElementById('input-' + key);
-            const wrapperEl = document.getElementById('field-' + key);
-            const check = readValidatedInput(inputEl, wrapperEl);
-            if (!check.valid) {
-              allValid = false;
-            } else {
-              appState.scenarioA[key] = check.value;
+        const calcForm = document.getElementById('calculatorForm');
+        if (calcForm) {
+          calcForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            let allValid = true;
+            ['electricity', 'car', 'transit', 'waste'].forEach((key) => {
+              const inputEl = document.getElementById('input-' + key);
+              const wrapperEl = document.getElementById('field-' + key);
+              const check = readValidatedInput(inputEl, wrapperEl);
+              if (!check.valid) {
+                allValid = false;
+              } else {
+                appState.scenarioA[key] = check.value;
+              }
+            });
+
+            if (!allValid) {
+              showToast('Please fix invalid or negative inputs before calculating.');
+              return;
             }
+
+            saveState();
+            renderAll();
+            showToast('Weekly carbon footprint calculated and saved!');
+            switchPage('results');
           });
-
-          if (!allValid) {
-            showToast('Please fix invalid or negative inputs before calculating.');
-            return;
-          }
-
-          saveState();
-          renderAll();
-          showToast('Weekly carbon footprint calculated and saved!');
-          switchPage('results');
-        });
+        }
 
         // Reset Button
-        document.getElementById('resetBtn').addEventListener('click', () => {
-          appState.scenarioA = { electricity: 0, car: 0, transit: 0, waste: 0 };
-          syncInputsFromState();
-          saveState();
-          renderAll();
-          document.getElementById('dataStateBadge').textContent = 'Custom User Inputs (Reset to 0)';
-          showToast('Calculator inputs reset to zero.');
-        });
+        const resetBtn = document.getElementById('resetBtn');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', () => {
+            appState.scenarioA = { electricity: 0, car: 0, transit: 0, waste: 0 };
+            syncInputsFromState();
+            saveState();
+            renderAll();
+            showToast('Calculator inputs reset to zero.');
+          });
+        }
 
         // Restore Sample Data Button
-        document.getElementById('restoreSampleBtn').addEventListener('click', () => {
-          appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
-          syncInputsFromState();
-          saveState();
-          renderAll();
-          document.getElementById('dataStateBadge').textContent = 'Illustrative Sample Data Loaded';
-          showToast('Illustrative sample data restored.');
-        });
+        const restoreSampleBtn = document.getElementById('restoreSampleBtn');
+        if (restoreSampleBtn) {
+          restoreSampleBtn.addEventListener('click', () => {
+            appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+            syncInputsFromState();
+            saveState();
+            renderAll();
+            showToast('Illustrative sample data restored.');
+          });
+        }
 
-        // Required 10 km Car Travel Demo Button (10 km × 0.10 = 1.00 kg CO2e)
-        document.getElementById('loadDemo10kmBtn').addEventListener('click', () => {
-          appState.scenarioA = { electricity: 0, car: 10, transit: 0, waste: 0 };
-          syncInputsFromState();
-          saveState();
-          renderAll();
-          document.getElementById('dataStateBadge').textContent = '10 km Car Demo (10 km × 0.10 = 1.00 kg CO₂e)';
-          showToast('Loaded required demo: 10 km × 0.10 kg CO₂e/km = 1.00 kg CO₂e');
-        });
+        // Required 10 km Car Travel Demo Button
+        const demoBtn = document.getElementById('loadDemo10kmBtn');
+        if (demoBtn) {
+          demoBtn.addEventListener('click', () => {
+            appState.scenarioA = { electricity: 0, car: 10, transit: 0, waste: 0 };
+            syncInputsFromState();
+            saveState();
+            renderAll();
+            showToast('Loaded required demo: 10 km × 0.10 kg CO₂e/km = 1.00 kg CO₂e');
+          });
+        }
 
         // Return to Calculator buttons on Results page
-        document.getElementById('returnToCalcBtn').addEventListener('click', () => switchPage('calculator'));
-        document.getElementById('emptyReturnCalcBtn').addEventListener('click', () => switchPage('calculator'));
+        const ret1 = document.getElementById('returnToCalcBtn');
+        const ret2 = document.getElementById('emptyReturnCalcBtn');
+        if (ret1) ret1.addEventListener('click', () => switchPage('calculator'));
+        if (ret2) ret2.addEventListener('click', () => switchPage('calculator'));
 
-        // Reset Scenario B to Smart Lower-Impact Target (30% reduction from current Scenario A)
-        document.getElementById('syncScenarioBBtn').addEventListener('click', () => {
-          appState.scenarioB = {
-            electricity: Number((appState.scenarioA.electricity * 0.7).toFixed(1)),
-            car: Number((appState.scenarioA.car * 0.3).toFixed(1)),
-            transit: Number((appState.scenarioA.transit * 0.85).toFixed(1)),
-            waste: Number((appState.scenarioA.waste * 0.5).toFixed(1))
-          };
-          syncInputsFromState();
-          saveState();
-          renderAll();
-          showToast('Scenario B updated to a lower-impact target lifestyle.');
-        });
+        // Reset Scenario B to Smart Lower-Impact Target
+        const syncBBtn = document.getElementById('syncScenarioBBtn');
+        if (syncBBtn) {
+          syncBBtn.addEventListener('click', () => {
+            appState.scenarioB = {
+              electricity: Number((appState.scenarioA.electricity * 0.7).toFixed(1)),
+              car: Number((appState.scenarioA.car * 0.3).toFixed(1)),
+              transit: Number((appState.scenarioA.transit * 0.85).toFixed(1)),
+              waste: Number((appState.scenarioA.waste * 0.5).toFixed(1))
+            };
+            syncInputsFromState();
+            saveState();
+            renderAll();
+            showToast('Scenario B updated to a lower-impact target lifestyle.');
+          });
+        }
       }
 
-      // Initialize Application & Flowing Stars Background
+      // Initialize Flowing Stars
       function createFlowingStars() {
         const container = document.getElementById('starContainer');
         if (!container) return;
@@ -2478,9 +2839,9 @@
           star.textContent = symbol;
 
           const left = Math.random() * 100;
-          const duration = 5 + Math.random() * 7; // 5s to 12s duration
-          const delay = Math.random() * 8; // 0s to 8s initial delay
-          const fontSize = 10 + Math.random() * 14; // 10px to 24px
+          const duration = 5 + Math.random() * 7;
+          const delay = Math.random() * 8;
+          const fontSize = 10 + Math.random() * 14;
 
           star.style.left = `${left}%`;
           star.style.animationDuration = `${duration}s`;
@@ -2491,6 +2852,7 @@
         }
       }
 
+      initTheme();
       syncInputsFromState();
       initEvents();
       createFlowingStars();
