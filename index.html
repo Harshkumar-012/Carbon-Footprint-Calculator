@@ -1,0 +1,2501 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Carbon Footprint Calculator — Campus Sustainability Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --forest: #1B5E3B;
+      --forest-dark: #14472C;
+      --emerald: #2E8B57;
+      --emerald-light: #EAF5EE;
+      --bg: #F7F9F7;
+      --surface: #FFFFFF;
+      --surface-subtle: #F1F5F2;
+      --border: #DCE5DF;
+      --ink: #112218;
+      --muted: #54685C;
+      --danger: #C93B2B;
+      --danger-bg: #FDF2F1;
+      --warning: #B45309;
+      --warning-bg: #FEF6EE;
+      --radius-sm: 8px;
+      --radius: 12px;
+      --radius-lg: 16px;
+      --shadow: 0 1px 3px rgba(17, 34, 24, 0.06), 0 1px 2px rgba(17, 34, 24, 0.04);
+      --shadow-md: 0 4px 12px rgba(17, 34, 24, 0.07), 0 2px 4px rgba(17, 34, 24, 0.04);
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Flowing Stars Background Animation */
+    .star-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .star {
+      position: absolute;
+      top: -20px;
+      color: rgba(46, 139, 87, 0.35);
+      user-select: none;
+      pointer-events: none;
+      animation: fallStars linear infinite;
+    }
+
+    @keyframes fallStars {
+      0% {
+        transform: translateY(-20px) rotate(0deg) scale(0.8);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.7;
+      }
+      85% {
+        opacity: 0.7;
+      }
+      100% {
+        transform: translateY(105vh) rotate(360deg) scale(1.1);
+        opacity: 0;
+      }
+    }
+
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      width: 268px;
+      background-color: var(--forest);
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: transform 0.25s ease;
+      z-index: 40;
+    }
+
+    .sidebar-brand {
+      padding: 24px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background-color: var(--emerald);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+      margin: 0;
+    }
+
+    .brand-subtitle {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.72);
+      margin: 2px 0 0 0;
+    }
+
+    .sidebar-nav {
+      padding: 20px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .nav-section-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.55);
+      padding: 0 12px 8px;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.82);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .nav-btn:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+    }
+
+    .nav-btn:focus-visible {
+      outline: 2px solid #FFFFFF;
+      outline-offset: -2px;
+    }
+
+    .nav-btn.active {
+      background-color: var(--emerald);
+      color: #FFFFFF;
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+    }
+
+    .sidebar-footer {
+      padding: 16px 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.75);
+      background-color: rgba(0, 0, 0, 0.12);
+    }
+
+    .sample-badge-sidebar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      background-color: rgba(46, 139, 87, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #FFFFFF;
+      margin-bottom: 6px;
+    }
+
+    /* Main Content Area */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Top Header */
+    .app-header {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .page-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    .page-subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 2px 0 0 0;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background-color: var(--emerald-light);
+      color: var(--forest);
+      border: 1px solid rgba(27, 94, 59, 0.2);
+    }
+
+    .content-container {
+      max-width: 1220px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px;
+      flex: 1;
+    }
+
+    /* Page View Transitions & Motion Effects */
+    .page-view {
+      display: none;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .page-view.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+      animation: slideFadeIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes slideFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.992);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes pulseGlow {
+      0% { box-shadow: 0 0 0 0 rgba(46, 139, 87, 0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(46, 139, 87, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(46, 139, 87, 0); }
+    }
+
+    @keyframes valUpdatePulse {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.06); color: var(--emerald); }
+      100% { transform: scale(1); }
+    }
+
+    .val-updated {
+      animation: valUpdatePulse 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Cards & Grid Layouts */
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 4px 0 0 0;
+    }
+
+    /* Calculator Grid */
+    .calc-layout {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .category-group {
+      margin-bottom: 20px;
+    }
+
+    .category-group:last-of-type {
+      margin-bottom: 0;
+    }
+
+    .category-header-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cat-icon-box {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background-color: var(--emerald-light);
+      color: var(--forest);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .cat-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .cat-caption {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* Activity Input Component */
+    .activity-input-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .activity-field {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .activity-field:focus-within {
+      border-color: var(--emerald);
+      background-color: var(--surface);
+      box-shadow: 0 0 0 3px rgba(46, 139, 87, 0.12);
+    }
+
+    .activity-field.has-error {
+      border-color: var(--danger);
+      background-color: var(--danger-bg);
+    }
+
+    .field-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .field-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .factor-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--forest);
+      background-color: var(--emerald-light);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .field-help {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 12px 0;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .num-input {
+      width: 100%;
+      padding: 10px 64px 10px 12px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      transition: border-color 0.15s ease;
+    }
+
+    .num-input:focus {
+      outline: none;
+      border-color: var(--forest);
+    }
+
+    .unit-suffix {
+      position: absolute;
+      right: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background-color: var(--surface-subtle);
+      padding: 3px 8px;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    .field-live-output {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .field-live-val {
+      font-weight: 600;
+      color: var(--forest);
+    }
+
+    .field-error-msg {
+      display: none;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--danger);
+      margin-top: 6px;
+    }
+
+    .activity-field.has-error .field-error-msg {
+      display: block;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--forest);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background-color: var(--forest);
+      color: #FFFFFF;
+      box-shadow: 0 1px 2px rgba(27, 94, 59, 0.2);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--forest-dark);
+    }
+
+    .btn-emerald {
+      background-color: var(--emerald);
+      color: #FFFFFF;
+    }
+
+    .btn-emerald:hover {
+      background-color: var(--forest);
+    }
+
+    .btn-secondary {
+      background-color: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--surface-subtle);
+      border-color: #C5D3CA;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+
+    /* Weekly Estimate Preview Card */
+    .preview-sticky {
+      position: sticky;
+      top: 88px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .preview-hero {
+      background: linear-gradient(135deg, var(--forest) 0%, var(--emerald) 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .preview-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: rgba(255, 255, 255, 0.8);
+      margin: 0 0 6px 0;
+    }
+
+    .preview-total-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .preview-total-num {
+      font-size: 38px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .preview-total-unit {
+      font-size: 16px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .preview-mini-list {
+      background-color: rgba(0, 0, 0, 0.16);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .preview-mini-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .preview-mini-name {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .preview-mini-val {
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    /* Sustainability Awareness Section */
+    .awareness-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--emerald);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .awareness-list {
+      margin: 12px 0 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .awareness-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .awareness-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background-color: var(--emerald-light);
+      color: var(--forest);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Summary KPI Grid (Results Page) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .chart-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 270px;
+    }
+
+    /* Doughnut Chart Layout */
+    .doughnut-layout {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .legend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 180px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .legend-right {
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    /* Category Breakdown List */
+    .breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .breakdown-row {
+      padding: 14px 16px;
+      border-radius: 10px;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .breakdown-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .breakdown-name {
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .breakdown-metrics {
+      font-weight: 600;
+      color: var(--forest);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background-color: #E2EBE5;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: var(--emerald);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      background-color: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 24px;
+    }
+
+    .empty-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 12px 0 4px;
+    }
+
+    .empty-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 16px;
+    }
+
+    /* Scenario Comparison Page */
+    .comparison-banner {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .status-banner {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .status-banner.reduced {
+      background-color: var(--emerald-light);
+      border: 1px solid rgba(46, 139, 87, 0.35);
+      color: var(--forest);
+    }
+
+    .status-banner.increased {
+      background-color: var(--warning-bg);
+      border: 1px solid rgba(180, 83, 9, 0.35);
+      color: var(--warning);
+    }
+
+    .status-banner.neutral {
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .scenarios-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .scenario-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .scenario-total-badge {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--forest);
+      background-color: var(--emerald-light);
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+
+    .readonly-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .readonly-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 16px;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .readonly-item-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .readonly-item-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .readonly-item-right {
+      text-align: right;
+    }
+
+    .readonly-item-kg {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--forest);
+    }
+
+    /* Methodology Page */
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .formula-box {
+      background-color: var(--emerald-light);
+      border: 1px solid rgba(27, 94, 59, 0.22);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .formula-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--forest);
+      margin-bottom: 8px;
+    }
+
+    .formula-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      background-color: var(--surface);
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    .data-table th {
+      background-color: var(--surface-subtle);
+      color: var(--ink);
+      font-weight: 600;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .data-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .data-table tr:hover td {
+      background-color: var(--bg);
+    }
+
+    .num-col {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    /* Notification Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background-color: var(--forest);
+      color: #FFFFFF;
+      padding: 12px 18px;
+      border-radius: 10px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: auto;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Mobile Overlay */
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(17, 34, 24, 0.45);
+      z-index: 35;
+    }
+
+    @media (max-width: 960px) {
+      .calc-layout {
+        grid-template-columns: 1fr;
+      }
+      .preview-sticky {
+        position: static;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .sidebar-backdrop.open {
+        display: block;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .app-header {
+        padding: 14px 18px;
+      }
+      .content-container {
+        padding: 18px;
+      }
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+      .scenarios-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Flowing Stars Background Animation Container -->
+  <div id="starContainer" class="star-container" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <!-- Component: Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Main Navigation">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Carbon Footprint</h1>
+          <p class="brand-subtitle">Campus Eco-Club Analytics</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Navigation</div>
+        <button type="button" class="nav-btn active" data-page="calculator">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>
+          </svg>
+          <span>1. Calculator</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-page="results">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>
+          </svg>
+          <span>2. Results Dashboard</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-page="compare">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/>
+          </svg>
+          <span>3. Compare Scenarios</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-page="methodology">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+          </svg>
+          <span>4. Methodology</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sample-badge-sidebar">
+          <span>Illustrative Demo Mode</span>
+        </div>
+        <div>Designed for college students, sustainability learners &amp; campus eco-clubs.</div>
+      </div>
+    </aside>
+
+    <!-- Main Wrapper -->
+    <div class="main-wrapper">
+      <!-- Component: Header -->
+      <header class="app-header">
+        <div class="header-left">
+          <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Open Navigation Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <div>
+            <h2 id="headerTitle" class="page-title">Weekly Carbon Footprint Calculator</h2>
+            <p id="headerSubtitle" class="page-subtitle">Enter your weekly electricity, transportation, and waste quantities to estimate emissions in kg CO₂e.</p>
+          </div>
+        </div>
+        <div class="header-right">
+          <span class="pill-badge" title="Illustrative sample data and demonstration emission factors">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+            </svg>
+            <span id="dataStateBadge">Illustrative Sample Data Loaded</span>
+          </span>
+        </div>
+      </header>
+
+      <!-- Main Content Container -->
+      <main class="content-container">
+        <!-- ==========================================
+             PAGE 1: CALCULATOR
+             ========================================== -->
+        <section id="page-calculator" class="page-view active" aria-labelledby="headerTitle">
+          <div class="calc-layout">
+            <!-- Component: CalculatorForm -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Weekly Activity Inputs</h3>
+                  <p class="card-desc">Values update your weekly carbon footprint live. Negative or invalid numbers are prevented.</p>
+                </div>
+                <button type="button" id="loadDemo10kmBtn" class="btn btn-secondary btn-sm" title="Demonstrate 10 km × 0.10 kg CO₂e/km = 1.00 kg CO₂e">
+                  Demo: 10 km Car Travel (= 1 kg CO₂e)
+                </button>
+              </div>
+
+              <form id="calculatorForm" novalidate>
+                <!-- Category 1: Electricity -->
+                <div class="category-group">
+                  <div class="category-header-bar">
+                    <div class="cat-icon-box" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                      </svg>
+                    </div>
+                    <div>
+                      <h4 class="cat-title">Electricity</h4>
+                      <p class="cat-caption">Dormitory, apartment, or study space electricity usage</p>
+                    </div>
+                  </div>
+
+                  <div class="activity-input-grid">
+                    <div class="activity-field" id="field-electricity">
+                      <div class="field-top">
+                        <label for="input-electricity" class="field-label">Electricity Consumption</label>
+                        <span class="factor-tag">0.70 kg CO₂e / kWh</span>
+                      </div>
+                      <p class="field-help">Weekly electrical energy consumed by lighting, cooling, and devices.</p>
+                      <div class="input-wrapper">
+                        <input type="number" id="input-electricity" class="num-input" min="0" step="0.1" value="25" aria-describedby="err-electricity" />
+                        <span class="unit-suffix">kWh</span>
+                      </div>
+                      <div id="err-electricity" class="field-error-msg">Please enter a valid non-negative number (≥ 0).</div>
+                      <div class="field-live-output">
+                        <span>Calculated Emission:</span>
+                        <span id="live-electricity" class="field-live-val">17.50 kg CO₂e</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Category 2: Transportation -->
+                <div class="category-group">
+                  <div class="category-header-bar">
+                    <div class="cat-icon-box" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+                        <circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>
+                      </svg>
+                    </div>
+                    <div>
+                      <h4 class="cat-title">Transportation</h4>
+                      <p class="cat-caption">Weekly campus commutes, personal car trips, and transit rides</p>
+                    </div>
+                  </div>
+
+                  <div class="activity-input-grid">
+                    <!-- Car Travel -->
+                    <div class="activity-field" id="field-car">
+                      <div class="field-top">
+                        <label for="input-car" class="field-label">Car Travel Distance</label>
+                        <span class="factor-tag">0.10 kg CO₂e / km</span>
+                      </div>
+                      <p class="field-help">Weekly distance traveled by personal car or rideshare (10 km = 1.00 kg CO₂e).</p>
+                      <div class="input-wrapper">
+                        <input type="number" id="input-car" class="num-input" min="0" step="0.1" value="10" aria-describedby="err-car" />
+                        <span class="unit-suffix">km</span>
+                      </div>
+                      <div id="err-car" class="field-error-msg">Please enter a valid non-negative number (≥ 0).</div>
+                      <div class="field-live-output">
+                        <span>Calculated Emission:</span>
+                        <span id="live-car" class="field-live-val">1.00 kg CO₂e</span>
+                      </div>
+                    </div>
+
+                    <!-- Public Transport -->
+                    <div class="activity-field" id="field-transit">
+                      <div class="field-top">
+                        <label for="input-transit" class="field-label">Public Transportation</label>
+                        <span class="factor-tag">0.04 kg CO₂e / km</span>
+                      </div>
+                      <p class="field-help">Weekly distance traveled via campus shuttle, bus, or metro rail.</p>
+                      <div class="input-wrapper">
+                        <input type="number" id="input-transit" class="num-input" min="0" step="0.1" value="40" aria-describedby="err-transit" />
+                        <span class="unit-suffix">km</span>
+                      </div>
+                      <div id="err-transit" class="field-error-msg">Please enter a valid non-negative number (≥ 0).</div>
+                      <div class="field-live-output">
+                        <span>Calculated Emission:</span>
+                        <span id="live-transit" class="field-live-val">1.60 kg CO₂e</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Category 3: Waste Generation -->
+                <div class="category-group">
+                  <div class="category-header-bar">
+                    <div class="cat-icon-box" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>
+                      </svg>
+                    </div>
+                    <div>
+                      <h4 class="cat-title">Waste Generation</h4>
+                      <p class="cat-caption">Weekly solid waste sent to landfill from dining and daily activities</p>
+                    </div>
+                  </div>
+
+                  <div class="activity-input-grid">
+                    <div class="activity-field" id="field-waste">
+                      <div class="field-top">
+                        <label for="input-waste" class="field-label">Total Waste Generated</label>
+                        <span class="factor-tag">0.50 kg CO₂e / kg</span>
+                      </div>
+                      <p class="field-help">Total weight of non-recycled municipal solid waste produced per week.</p>
+                      <div class="input-wrapper">
+                        <input type="number" id="input-waste" class="num-input" min="0" step="0.1" value="6" aria-describedby="err-waste" />
+                        <span class="unit-suffix">kg</span>
+                      </div>
+                      <div id="err-waste" class="field-error-msg">Please enter a valid non-negative number (≥ 0).</div>
+                      <div class="field-live-output">
+                        <span>Calculated Emission:</span>
+                        <span id="live-waste" class="field-live-val">3.00 kg CO₂e</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="btn-row">
+                  <button type="submit" id="calculateBtn" class="btn btn-primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                    <span>Calculate Footprint &amp; View Results</span>
+                  </button>
+                  <button type="button" id="resetBtn" class="btn btn-secondary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+                    </svg>
+                    <span>Reset to Zero</span>
+                  </button>
+                  <button type="button" id="restoreSampleBtn" class="btn btn-secondary">
+                    <span>Restore Sample Data</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Right Column: Weekly Estimate Preview & Sustainability Awareness -->
+            <div class="preview-sticky">
+              <!-- Weekly Estimate Preview Card -->
+              <div class="preview-hero" aria-live="polite">
+                <p class="preview-label">Weekly Estimate Preview</p>
+                <div class="preview-total-row">
+                  <span id="previewTotalValue" class="preview-total-num">23.10</span>
+                  <span class="preview-total-unit">kg CO₂e / week</span>
+                </div>
+                <div class="preview-mini-list">
+                  <div class="preview-mini-item">
+                    <span class="preview-mini-name">Electricity (kWh × 0.70)</span>
+                    <span id="previewElecVal" class="preview-mini-val">17.50 kg CO₂e</span>
+                  </div>
+                  <div class="preview-mini-item">
+                    <span class="preview-mini-name">Car Travel (km × 0.10)</span>
+                    <span id="previewCarVal" class="preview-mini-val">1.00 kg CO₂e</span>
+                  </div>
+                  <div class="preview-mini-item">
+                    <span class="preview-mini-name">Public Transport (km × 0.04)</span>
+                    <span id="previewTransitVal" class="preview-mini-val">1.60 kg CO₂e</span>
+                  </div>
+                  <div class="preview-mini-item">
+                    <span class="preview-mini-name">Waste Generation (kg × 0.50)</span>
+                    <span id="previewWasteVal" class="preview-mini-val">3.00 kg CO₂e</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Small Sustainability Awareness Section -->
+              <div class="awareness-card">
+                <h3 class="card-title">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--emerald)" stroke-width="2">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  </svg>
+                  <span>Campus Sustainability Awareness</span>
+                </h3>
+                <p class="card-desc">Small shifts in student routines compound across a semester:</p>
+                <ul class="awareness-list">
+                  <li class="awareness-item">
+                    <span class="awareness-dot">1</span>
+                    <span><strong>Dorm Energy Conservation:</strong> Enabling power-saving sleep modes and turning off AC/heaters in empty rooms cuts weekly kWh demand significantly.</span>
+                  </li>
+                  <li class="awareness-item">
+                    <span class="awareness-dot">2</span>
+                    <span><strong>Mode Shift on Commutes:</strong> Replacing a 10 km solo car trip (1.00 kg CO₂e) with public transit (0.40 kg CO₂e) reduces transport emissions by 60%.</span>
+                  </li>
+                  <li class="awareness-item">
+                    <span class="awareness-dot">3</span>
+                    <span><strong>Zero-Waste Dining:</strong> Carrying reusable tumblers and composting dining hall food scraps lowers landfill methane emissions.</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             PAGE 2: RESULTS DASHBOARD
+             ========================================== -->
+        <section id="page-results" class="page-view" aria-label="Results Dashboard">
+          <!-- Empty state when all activities are 0 -->
+          <div id="resultsEmptyState" class="empty-state" style="display: none;">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.6" style="margin: 0 auto;">
+              <circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/>
+            </svg>
+            <h3 class="empty-title">No Weekly Emissions Recorded Yet</h3>
+            <p class="empty-desc">All activity quantities are currently set to 0. Enter your weekly activities or restore sample data to inspect charts.</p>
+            <button type="button" id="emptyReturnCalcBtn" class="btn btn-primary">Return to Calculator</button>
+          </div>
+
+          <!-- Top KPI Cards -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">1. Total Weekly Carbon Emissions</span>
+                <span class="cat-icon-box" style="width:30px;height:30px;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/></svg>
+                </span>
+              </div>
+              <div id="resTotalKg" class="kpi-value">23.10 kg CO₂e</div>
+              <div class="kpi-sub">Sum of all entered weekly activities</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">5. Highest Emission Category</span>
+                <span class="cat-icon-box" style="width:30px;height:30px;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                </span>
+              </div>
+              <div id="resHighestCat" class="kpi-value">Electricity</div>
+              <div id="resHighestSub" class="kpi-sub">17.50 kg CO₂e (75.8% of total)</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">6. Number of Activities Entered</span>
+                <span class="cat-icon-box" style="width:30px;height:30px;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/></svg>
+                </span>
+              </div>
+              <div id="resActiveCount" class="kpi-value">4 / 4</div>
+              <div class="kpi-sub">Activities with quantity &gt; 0</div>
+            </div>
+          </div>
+
+          <!-- Charts Row: 3. Doughnut Chart & 4. Bar Chart -->
+          <div class="charts-grid">
+            <!-- Doughnut Chart Card -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">3. Emission Contributions (Doughnut Chart)</h3>
+                  <p class="card-desc">Proportional share of total weekly kg CO₂e by activity</p>
+                </div>
+              </div>
+              <div class="chart-box">
+                <div id="doughnutContainer" class="doughnut-layout"></div>
+              </div>
+            </div>
+
+            <!-- Bar Chart Card -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">4. Activity Comparison (Bar Chart)</h3>
+                  <p class="card-desc">Direct comparison of weekly emissions in kg CO₂e across activities</p>
+                </div>
+              </div>
+              <div class="chart-box">
+                <div id="barChartContainer" style="width: 100%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Category-Wise Emission Breakdown -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">2. Category-Wise Emission Breakdown</h3>
+                <p class="card-desc">Aggregated emissions across Electricity, Transportation (Car + Public Transit), and Waste Generation</p>
+              </div>
+              <button type="button" id="returnToCalcBtn" class="btn btn-primary btn-sm">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+                </svg>
+                <span>Return to Calculator</span>
+              </button>
+            </div>
+            <div id="categoryBreakdownList" class="breakdown-list"></div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             PAGE 3: COMPARE SCENARIOS
+             ========================================== -->
+        <section id="page-compare" class="page-view" aria-label="Compare Scenarios">
+          <!-- Status Indicator Banner -->
+          <div id="scenarioStatusBanner" class="status-banner reduced" role="status">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+              <span id="scenarioStatusText">Alternative Scenario B reduces your weekly carbon footprint!</span>
+            </div>
+            <button type="button" id="syncScenarioBBtn" class="btn btn-secondary btn-sm">Reset Scenario B to Smart Eco Target</button>
+          </div>
+
+          <!-- Summary Metrics Row -->
+          <div class="comparison-banner">
+            <div class="kpi-card">
+              <span class="kpi-label">Scenario A — Current Lifestyle</span>
+              <div id="compTotalA" class="kpi-value" style="margin-top:6px;">23.10 kg CO₂e</div>
+              <div class="kpi-sub">Baseline from Calculator</div>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Scenario B — Lower-Impact Lifestyle</span>
+              <div id="compTotalB" class="kpi-value" style="margin-top:6px;color:var(--emerald);">15.30 kg CO₂e</div>
+              <div class="kpi-sub">Modified target quantities</div>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Net Difference (kg CO₂e)</span>
+              <div id="compDiffKg" class="kpi-value" style="margin-top:6px;color:var(--forest);">-7.80 kg CO₂e</div>
+              <div class="kpi-sub">Scenario B minus Scenario A</div>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Percentage Change</span>
+              <div id="compDiffPct" class="kpi-value" style="margin-top:6px;color:var(--forest);">33.8% Reduction</div>
+              <div class="kpi-sub">Relative to Current Lifestyle</div>
+            </div>
+          </div>
+
+          <!-- Two Comparison Panels -->
+          <div class="scenarios-grid">
+            <!-- Panel A: Current Lifestyle -->
+            <div class="card">
+              <div class="scenario-panel-header">
+                <div>
+                  <h3 class="card-title">Scenario A – Current Lifestyle</h3>
+                  <p class="card-desc">Read-only baseline from your Calculator inputs</p>
+                </div>
+                <span id="panelBadgeA" class="scenario-total-badge">23.10 kg CO₂e</span>
+              </div>
+              <div id="scenarioAList" class="readonly-list"></div>
+            </div>
+
+            <!-- Panel B: Lower-Impact Lifestyle -->
+            <div class="card">
+              <div class="scenario-panel-header">
+                <div>
+                  <h3 class="card-title">Scenario B – Lower-Impact Lifestyle</h3>
+                  <p class="card-desc">Modify activity quantities below to simulate reductions</p>
+                </div>
+                <span id="panelBadgeB" class="scenario-total-badge">15.30 kg CO₂e</span>
+              </div>
+
+              <div class="readonly-list">
+                <!-- Scenario B Electricity -->
+                <div class="activity-field" id="field-scenB-electricity">
+                  <div class="field-top">
+                    <label for="scenB-electricity" class="field-label">Electricity Consumption</label>
+                    <span id="scenB-out-electricity" class="factor-tag">12.60 kg CO₂e</span>
+                  </div>
+                  <div class="input-wrapper">
+                    <input type="number" id="scenB-electricity" class="num-input" min="0" step="0.1" value="18" />
+                    <span class="unit-suffix">kWh</span>
+                  </div>
+                  <div class="field-error-msg">Enter a non-negative number (≥ 0).</div>
+                </div>
+
+                <!-- Scenario B Car -->
+                <div class="activity-field" id="field-scenB-car">
+                  <div class="field-top">
+                    <label for="scenB-car" class="field-label">Car Travel Distance</label>
+                    <span id="scenB-out-car" class="factor-tag">0.20 kg CO₂e</span>
+                  </div>
+                  <div class="input-wrapper">
+                    <input type="number" id="scenB-car" class="num-input" min="0" step="0.1" value="2" />
+                    <span class="unit-suffix">km</span>
+                  </div>
+                  <div class="field-error-msg">Enter a non-negative number (≥ 0).</div>
+                </div>
+
+                <!-- Scenario B Transit -->
+                <div class="activity-field" id="field-scenB-transit">
+                  <div class="field-top">
+                    <label for="scenB-transit" class="field-label">Public Transportation</label>
+                    <span id="scenB-out-transit" class="factor-tag">1.00 kg CO₂e</span>
+                  </div>
+                  <div class="input-wrapper">
+                    <input type="number" id="scenB-transit" class="num-input" min="0" step="0.1" value="25" />
+                    <span class="unit-suffix">km</span>
+                  </div>
+                  <div class="field-error-msg">Enter a non-negative number (≥ 0).</div>
+                </div>
+
+                <!-- Scenario B Waste -->
+                <div class="activity-field" id="field-scenB-waste">
+                  <div class="field-top">
+                    <label for="scenB-waste" class="field-label">Total Waste Generated</label>
+                    <span id="scenB-out-waste" class="factor-tag">1.50 kg CO₂e</span>
+                  </div>
+                  <div class="input-wrapper">
+                    <input type="number" id="scenB-waste" class="num-input" min="0" step="0.1" value="3" />
+                    <span class="unit-suffix">kg</span>
+                  </div>
+                  <div class="field-error-msg">Enter a non-negative number (≥ 0).</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Visual Comparison Chart -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Visual Scenario Comparison Chart (kg CO₂e)</h3>
+                <p class="card-desc">Side-by-side comparison of Scenario A (Current Lifestyle) vs. Scenario B (Lower-Impact Lifestyle)</p>
+              </div>
+            </div>
+            <div id="scenarioComparisonChart" style="width: 100%;"></div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             PAGE 4: METHODOLOGY
+             ========================================== -->
+        <section id="page-methodology" class="page-view" aria-label="Methodology and Emission Factors">
+          <!-- Calculation Formulas -->
+          <div class="formula-grid">
+            <div class="formula-box">
+              <div class="formula-label">Activity Calculation Formula</div>
+              <div class="formula-code">Emissions = Activity Amount × Emission Factor</div>
+              <p class="card-desc" style="margin-top:10px;color:var(--forest);">
+                <strong>Required Project Demonstration:</strong><br/>
+                10 km (Car travel) × 0.10 kg CO₂e/km = <strong>1.00 kg CO₂e</strong>
+              </p>
+            </div>
+            <div class="formula-box">
+              <div class="formula-label">Total Weekly Footprint Formula</div>
+              <div class="formula-code">Total Emissions = ∑ (All Activity Emissions)</div>
+              <p class="card-desc" style="margin-top:10px;color:var(--forest);">
+                Sums weekly kg CO₂e across Electricity, Car Travel, Public Transport, and Waste Generation.
+              </p>
+            </div>
+          </div>
+
+          <!-- Methodology Table -->
+          <div class="card" style="margin-bottom: 24px;">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Emission Factors Reference Table (Illustrative Frontend Demo Values)</h3>
+                <p class="card-desc">
+                  <strong>Important Disclaimer:</strong> These are illustrative frontend demonstration factors, not verified universal emission factors. The car travel factor (0.10 kg CO₂e/km) is specifically configured for the required project demonstration.
+                </p>
+              </div>
+              <span class="pill-badge">Demo Factors v1.0</span>
+            </div>
+
+            <div class="table-wrapper">
+              <table class="data-table" aria-label="Emission Factors Table">
+                <thead>
+                  <tr>
+                    <th>Activity Name</th>
+                    <th>Category</th>
+                    <th>Unit</th>
+                    <th class="num-col">Emission Factor (kg CO₂e / unit)</th>
+                    <th>Source</th>
+                    <th>Version</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Electricity</strong></td>
+                    <td>Electricity</td>
+                    <td><code>kWh</code></td>
+                    <td class="num-col">0.70</td>
+                    <td>Illustrative Campus Grid Demo Dataset</td>
+                    <td>v1.0-demo (2025)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Car travel</strong></td>
+                    <td>Transportation</td>
+                    <td><code>km</code></td>
+                    <td class="num-col">0.10</td>
+                    <td>Project Demonstration Specification (10 km = 1 kg CO₂e)</td>
+                    <td>v1.0-demo (2025)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Public transport</strong></td>
+                    <td>Transportation</td>
+                    <td><code>km</code></td>
+                    <td class="num-col">0.04</td>
+                    <td>Illustrative Transit Demo Dataset</td>
+                    <td>v1.0-demo (2025)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Waste</strong></td>
+                    <td>Waste Generation</td>
+                    <td><code>kg</code></td>
+                    <td class="num-col">0.50</td>
+                    <td>Illustrative Municipal Waste Demo Dataset</td>
+                    <td>v1.0-demo (2025)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Educational Explanation of CO2e & Emission Factors -->
+          <div class="scenarios-grid" style="margin-bottom:0;">
+            <div class="card">
+              <h3 class="card-title">What is CO₂e (Carbon Dioxide Equivalent)?</h3>
+              <p class="card-desc" style="line-height: 1.65; margin-top: 10px; font-size: 14px;">
+                <strong>CO₂e (Carbon Dioxide Equivalent)</strong> is the standard universal metric used to compare the climate impact of different greenhouse gases—such as carbon dioxide (CO₂), methane (CH₄ from landfill waste), and nitrous oxide (N₂O)—by expressing them as the amount of CO₂ that would create the same global warming impact over a specified timeframe.
+              </p>
+              <p class="card-desc" style="line-height: 1.65; margin-top: 10px; font-size: 14px;">
+                By converting electricity generation, vehicle fuel combustion, and solid waste decomposition into <strong>kg CO₂e</strong>, students and campus eco-clubs can compare diverse activities on a single consistent scale.
+              </p>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title">Why Are Emission Factors Important?</h3>
+              <p class="card-desc" style="line-height: 1.65; margin-top: 10px; font-size: 14px;">
+                Direct measurement of greenhouse gases from an individual student's laptop charger, bus ride, or trash bin is impractical. <strong>Emission factors</strong> bridge this gap by providing an average conversion ratio between a measurable physical quantity (such as <code>kWh</code> of electricity or <code>km</code> driven) and the resulting greenhouse gas emissions.
+              </p>
+              <p class="card-desc" style="line-height: 1.65; margin-top: 10px; font-size: 14px;">
+                Transparent documentation of factors helps sustainability learners identify high-leverage habits—showing clearly why reducing high-factor activities yields the fastest reduction in total footprint.
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Component: NotificationToast -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Storage Key for localStorage persistence
+      const STORAGE_KEY = 'campus_carbon_calculator_v1';
+
+      // Demonstration Emission Factors (as required by specification)
+      const EMISSION_FACTORS = {
+        electricity: {
+          id: 'electricity',
+          name: 'Electricity',
+          category: 'Electricity',
+          unit: 'kWh',
+          factor: 0.70,
+          color: '#1B5E3B'
+        },
+        car: {
+          id: 'car',
+          name: 'Car travel',
+          category: 'Transportation',
+          unit: 'km',
+          factor: 0.10,
+          color: '#2E8B57'
+        },
+        transit: {
+          id: 'transit',
+          name: 'Public transport',
+          category: 'Transportation',
+          unit: 'km',
+          factor: 0.04,
+          color: '#52B788'
+        },
+        waste: {
+          id: 'waste',
+          name: 'Waste',
+          category: 'Waste Generation',
+          unit: 'kg',
+          factor: 0.50,
+          color: '#95D5B2'
+        }
+      };
+
+      // Default Illustrative Sample Data (Includes 10 km car travel = 1.00 kg CO2e demonstration)
+      const DEFAULT_STATE = {
+        scenarioA: {
+          electricity: 25,
+          car: 10,
+          transit: 40,
+          waste: 6
+        },
+        scenarioB: {
+          electricity: 18,
+          car: 2,
+          transit: 25,
+          waste: 3
+        }
+      };
+
+      // Application State
+      let appState = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.scenarioA && parsed.scenarioB) {
+              return {
+                scenarioA: {
+                  electricity: sanitizeNum(parsed.scenarioA.electricity, 25),
+                  car: sanitizeNum(parsed.scenarioA.car, 10),
+                  transit: sanitizeNum(parsed.scenarioA.transit, 40),
+                  waste: sanitizeNum(parsed.scenarioA.waste, 6)
+                },
+                scenarioB: {
+                  electricity: sanitizeNum(parsed.scenarioB.electricity, 18),
+                  car: sanitizeNum(parsed.scenarioB.car, 2),
+                  transit: sanitizeNum(parsed.scenarioB.transit, 25),
+                  waste: sanitizeNum(parsed.scenarioB.waste, 3)
+                }
+              };
+            }
+          }
+        } catch (e) {
+          // Ignore storage errors in sandboxed contexts
+        }
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (e) {
+          // Best-effort storage
+        }
+      }
+
+      function sanitizeNum(val, fallback) {
+        const num = Number(val);
+        return Number.isFinite(num) && num >= 0 ? num : fallback;
+      }
+
+      function formatKg(val) {
+        return Number(val || 0).toFixed(2);
+      }
+
+      // Compute emissions for a scenario object
+      function computeScenario(quantities) {
+        const elecKg = quantities.electricity * EMISSION_FACTORS.electricity.factor;
+        const carKg = quantities.car * EMISSION_FACTORS.car.factor;
+        const transitKg = quantities.transit * EMISSION_FACTORS.transit.factor;
+        const wasteKg = quantities.waste * EMISSION_FACTORS.waste.factor;
+
+        const totalKg = elecKg + carKg + transitKg + wasteKg;
+
+        const categories = {
+          'Electricity': elecKg,
+          'Transportation': carKg + transitKg,
+          'Waste Generation': wasteKg
+        };
+
+        let highestCatName = 'None';
+        let highestCatVal = 0;
+        Object.entries(categories).forEach(([catName, val]) => {
+          if (val > highestCatVal) {
+            highestCatVal = val;
+            highestCatName = catName;
+          }
+        });
+
+        const activeActivities = ['electricity', 'car', 'transit', 'waste'].filter(
+          (k) => quantities[k] > 0
+        ).length;
+
+        return {
+          byActivity: {
+            electricity: elecKg,
+            car: carKg,
+            transit: transitKg,
+            waste: wasteKg
+          },
+          byCategory: categories,
+          totalKg,
+          highestCatName,
+          highestCatVal,
+          activeActivities
+        };
+      }
+
+      // Toast Notification Helper
+      function showToast(message) {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.innerHTML = `
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#95D5B2" stroke-width="2.5">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          <span>${message}</span>
+        `;
+        container.appendChild(toast);
+        requestAnimationFrame(() => {
+          toast.classList.add('visible');
+        });
+        setTimeout(() => {
+          toast.classList.remove('visible');
+          setTimeout(() => toast.remove(), 220);
+        }, 2800);
+      }
+
+      // Page Navigation Metadata
+      const PAGE_META = {
+        calculator: {
+          title: 'Weekly Carbon Footprint Calculator',
+          subtitle: 'Enter your weekly electricity, transportation, and waste quantities to estimate emissions in kg CO₂e.'
+        },
+        results: {
+          title: 'Carbon Emissions Results Dashboard',
+          subtitle: 'Detailed breakdown of your weekly carbon footprint across activities and categories.'
+        },
+        compare: {
+          title: 'Compare Lifestyle Scenarios (Scenario A vs. Scenario B)',
+          subtitle: 'Simulate lower-impact habits and measure exact weekly kg CO₂e and percentage reductions.'
+        },
+        methodology: {
+          title: 'Calculation Methodology & Emission Factors',
+          subtitle: 'Transparent documentation of formulas, illustrative demo factors, and CO₂e accounting.'
+        }
+      };
+
+      function switchPage(pageId) {
+        document.querySelectorAll('.page-view').forEach((sec) => {
+          sec.classList.toggle('active', sec.id === 'page-' + pageId);
+        });
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.getAttribute('data-page') === pageId);
+        });
+
+        const meta = PAGE_META[pageId] || PAGE_META.calculator;
+        document.getElementById('headerTitle').textContent = meta.title;
+        document.getElementById('headerSubtitle').textContent = meta.subtitle;
+
+        // Close mobile menu if open
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('sidebarBackdrop').classList.remove('open');
+
+        // Re-render views to keep everything fresh
+        renderAll();
+      }
+
+      // Validate and parse an input element
+      function readValidatedInput(inputEl, wrapperEl) {
+        const raw = inputEl.value.trim();
+        if (raw === '') {
+          wrapperEl.classList.remove('has-error');
+          return { valid: true, value: 0 };
+        }
+        const num = Number(raw);
+        if (!Number.isFinite(num) || num < 0) {
+          wrapperEl.classList.add('has-error');
+          return { valid: false, value: 0 };
+        }
+        wrapperEl.classList.remove('has-error');
+        return { valid: true, value: num };
+      }
+
+      // Sync DOM inputs from appState
+      function syncInputsFromState() {
+        ['electricity', 'car', 'transit', 'waste'].forEach((key) => {
+          const inA = document.getElementById('input-' + key);
+          if (inA) inA.value = appState.scenarioA[key];
+          const fieldA = document.getElementById('field-' + key);
+          if (fieldA) fieldA.classList.remove('has-error');
+
+          const inB = document.getElementById('scenB-' + key);
+          if (inB) inB.value = appState.scenarioB[key];
+          const fieldB = document.getElementById('field-scenB-' + key);
+          if (fieldB) fieldB.classList.remove('has-error');
+        });
+      }
+
+      // Render Calculator Live Preview
+      function renderCalculatorPreview(calcA) {
+        document.getElementById('live-electricity').textContent = formatKg(calcA.byActivity.electricity) + ' kg CO₂e';
+        document.getElementById('live-car').textContent = formatKg(calcA.byActivity.car) + ' kg CO₂e';
+        document.getElementById('live-transit').textContent = formatKg(calcA.byActivity.transit) + ' kg CO₂e';
+        document.getElementById('live-waste').textContent = formatKg(calcA.byActivity.waste) + ' kg CO₂e';
+
+        const totalEl = document.getElementById('previewTotalValue');
+        if (totalEl) {
+          totalEl.textContent = formatKg(calcA.totalKg);
+          totalEl.classList.remove('val-updated');
+          void totalEl.offsetWidth; // Trigger reflow for animation restart
+          totalEl.classList.add('val-updated');
+        }
+
+        document.getElementById('previewElecVal').textContent = formatKg(calcA.byActivity.electricity) + ' kg CO₂e';
+        document.getElementById('previewCarVal').textContent = formatKg(calcA.byActivity.car) + ' kg CO₂e';
+        document.getElementById('previewTransitVal').textContent = formatKg(calcA.byActivity.transit) + ' kg CO₂e';
+        document.getElementById('previewWasteVal').textContent = formatKg(calcA.byActivity.waste) + ' kg CO₂e';
+      }
+
+      // Render Results Dashboard
+      function renderResultsDashboard(calcA) {
+        const emptyState = document.getElementById('resultsEmptyState');
+        emptyState.style.display = calcA.totalKg === 0 ? 'block' : 'none';
+
+        document.getElementById('resTotalKg').textContent = formatKg(calcA.totalKg) + ' kg CO₂e';
+        document.getElementById('resHighestCat').textContent = calcA.highestCatName;
+
+        const highestPct = calcA.totalKg > 0 ? ((calcA.highestCatVal / calcA.totalKg) * 100).toFixed(1) : '0.0';
+        document.getElementById('resHighestSub').textContent =
+          calcA.totalKg > 0
+            ? `${formatKg(calcA.highestCatVal)} kg CO₂e (${highestPct}% of total)`
+            : 'No emissions recorded';
+
+        document.getElementById('resActiveCount').textContent = `${calcA.activeActivities} / 4`;
+
+        renderDoughnutChart(calcA);
+        renderBarChart(calcA);
+        renderCategoryBreakdown(calcA);
+      }
+
+      // SVG Doughnut Chart
+      function renderDoughnutChart(calcA) {
+        const container = document.getElementById('doughnutContainer');
+        const keys = ['electricity', 'car', 'transit', 'waste'];
+        const total = calcA.totalKg;
+
+        if (total <= 0) {
+          container.innerHTML = `<div style="color:var(--muted);font-size:13px;padding:24px;">Enter activity quantities greater than 0 to render proportional emission shares.</div>`;
+          return;
+        }
+
+        const size = 200;
+        const strokeWidth = 28;
+        const radius = (size - strokeWidth) / 2;
+        const circumference = 2 * Math.PI * radius;
+
+        let offsetAccumulator = 0;
+        const circlesHtml = keys.map((k) => {
+          const val = calcA.byActivity[k];
+          if (val <= 0) return '';
+          const fraction = val / total;
+          const dashLen = fraction * circumference;
+          const dashOffset = -offsetAccumulator;
+          offsetAccumulator += dashLen;
+          const meta = EMISSION_FACTORS[k];
+          return `<circle
+            cx="${size / 2}"
+            cy="${size / 2}"
+            r="${radius}"
+            fill="transparent"
+            stroke="${meta.color}"
+            stroke-width="${strokeWidth}"
+            stroke-dasharray="${dashLen} ${circumference}"
+            stroke-dashoffset="${dashOffset}"
+            transform="rotate(-90 ${size / 2} ${size / 2})"
+          ><title>${meta.name}: ${formatKg(val)} kg CO₂e (${(fraction * 100).toFixed(1)}%)</title></circle>`;
+        }).join('');
+
+        const legendHtml = keys.map((k) => {
+          const val = calcA.byActivity[k];
+          const pct = total > 0 ? ((val / total) * 100).toFixed(1) : '0.0';
+          const meta = EMISSION_FACTORS[k];
+          return `
+            <div class="legend-item">
+              <div class="legend-left">
+                <span class="legend-swatch" style="background-color:${meta.color}"></span>
+                <span>${meta.name}</span>
+              </div>
+              <span class="legend-right">${formatKg(val)} kg (${pct}%)</span>
+            </div>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="Doughnut chart of weekly carbon emissions">
+            <circle cx="${size / 2}" cy="${size / 2}" r="${radius}" fill="transparent" stroke="#E6EFE9" stroke-width="${strokeWidth}"></circle>
+            ${circlesHtml}
+            <text x="50%" y="47%" text-anchor="middle" fill="#112218" font-size="20" font-weight="700">${formatKg(total)}</text>
+            <text x="50%" y="59%" text-anchor="middle" fill="#54685C" font-size="11" font-weight="600">kg CO₂e</text>
+          </svg>
+          <div class="legend-list">${legendHtml}</div>
+        `;
+      }
+
+      // SVG Bar Chart for Activities
+      function renderBarChart(calcA) {
+        const container = document.getElementById('barChartContainer');
+        const keys = ['electricity', 'car', 'transit', 'waste'];
+        const maxVal = Math.max(...keys.map((k) => calcA.byActivity[k]), 1);
+
+        const barsHtml = keys.map((k) => {
+          const val = calcA.byActivity[k];
+          const pctWidth = Math.max((val / maxVal) * 100, val > 0 ? 3 : 0);
+          const meta = EMISSION_FACTORS[k];
+          const rawQty = appState.scenarioA[k];
+          return `
+            <div style="margin-bottom: 14px;">
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;">
+                <span style="font-weight:600;color:var(--ink);">${meta.name} <span style="color:var(--muted);font-weight:400;">(${rawQty} ${meta.unit})</span></span>
+                <span style="font-weight:700;color:var(--forest);">${formatKg(val)} kg CO₂e</span>
+              </div>
+              <div class="progress-track" style="height:14px;">
+                <div class="progress-fill" style="width:${pctWidth}%;background-color:${meta.color};"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.innerHTML = `<div style="padding: 4px 0;">${barsHtml}</div>`;
+      }
+
+      // Category-Wise Breakdown
+      function renderCategoryBreakdown(calcA) {
+        const container = document.getElementById('categoryBreakdownList');
+        const total = calcA.totalKg;
+        const catEntries = [
+          { name: 'Electricity', val: calcA.byCategory['Electricity'], desc: 'Dormitory / campus power consumption (kWh × 0.70)' },
+          { name: 'Transportation', val: calcA.byCategory['Transportation'], desc: 'Car travel (km × 0.10) + Public transportation (km × 0.04)' },
+          { name: 'Waste Generation', val: calcA.byCategory['Waste Generation'], desc: 'Municipal solid waste generated (kg × 0.50)' }
+        ];
+
+        container.innerHTML = catEntries.map((item) => {
+          const pct = total > 0 ? (item.val / total) * 100 : 0;
+          return `
+            <div class="breakdown-row">
+              <div class="breakdown-top">
+                <div>
+                  <div class="breakdown-name">${item.name}</div>
+                  <div style="font-size:12px;color:var(--muted);">${item.desc}</div>
+                </div>
+                <div class="breakdown-metrics">${formatKg(item.val)} kg CO₂e (${pct.toFixed(1)}%)</div>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${pct}%;"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render Scenario Comparison Page
+      function renderScenarioComparison(calcA, calcB) {
+        const diffKg = calcB.totalKg - calcA.totalKg;
+        const absDiff = Math.abs(diffKg);
+        const pctChange = calcA.totalKg > 0 ? (absDiff / calcA.totalKg) * 100 : 0;
+
+        document.getElementById('compTotalA').textContent = formatKg(calcA.totalKg) + ' kg CO₂e';
+        document.getElementById('compTotalB').textContent = formatKg(calcB.totalKg) + ' kg CO₂e';
+        document.getElementById('panelBadgeA').textContent = formatKg(calcA.totalKg) + ' kg CO₂e';
+        document.getElementById('panelBadgeB').textContent = formatKg(calcB.totalKg) + ' kg CO₂e';
+
+        const diffKgEl = document.getElementById('compDiffKg');
+        const diffPctEl = document.getElementById('compDiffPct');
+        const banner = document.getElementById('scenarioStatusBanner');
+        const bannerText = document.getElementById('scenarioStatusText');
+
+        if (diffKg < -0.001) {
+          diffKgEl.textContent = '-' + formatKg(absDiff) + ' kg CO₂e';
+          diffKgEl.style.color = 'var(--forest)';
+          diffPctEl.textContent = pctChange.toFixed(1) + '% Reduction';
+          diffPctEl.style.color = 'var(--forest)';
+          banner.className = 'status-banner reduced';
+          bannerText.textContent = `Emission Reduction Achieved: Scenario B lowers weekly emissions by ${formatKg(absDiff)} kg CO₂e (${pctChange.toFixed(1)}% reduction).`;
+        } else if (diffKg > 0.001) {
+          diffKgEl.textContent = '+' + formatKg(absDiff) + ' kg CO₂e';
+          diffKgEl.style.color = 'var(--warning)';
+          diffPctEl.textContent = pctChange.toFixed(1) + '% Increase';
+          diffPctEl.style.color = 'var(--warning)';
+          banner.className = 'status-banner increased';
+          bannerText.textContent = `Higher Impact Alert: Scenario B increases weekly emissions by ${formatKg(absDiff)} kg CO₂e (${pctChange.toFixed(1)}% increase).`;
+        } else {
+          diffKgEl.textContent = '0.00 kg CO₂e';
+          diffKgEl.style.color = 'var(--muted)';
+          diffPctEl.textContent = '0.0% No Change';
+          diffPctEl.style.color = 'var(--muted)';
+          banner.className = 'status-banner neutral';
+          bannerText.textContent = 'Both scenarios currently generate identical weekly carbon emissions.';
+        }
+
+        // Populate Scenario A read-only items
+        const listA = document.getElementById('scenarioAList');
+        const keys = ['electricity', 'car', 'transit', 'waste'];
+        listA.innerHTML = keys.map((k) => {
+          const meta = EMISSION_FACTORS[k];
+          const qty = appState.scenarioA[k];
+          const kg = calcA.byActivity[k];
+          return `
+            <div class="readonly-item">
+              <div>
+                <div class="readonly-item-title">${meta.name}</div>
+                <div class="readonly-item-sub">Quantity: <strong>${qty} ${meta.unit}</strong> × ${meta.factor.toFixed(2)}</div>
+              </div>
+              <div class="readonly-item-right">
+                <div class="readonly-item-kg">${formatKg(kg)} kg CO₂e</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Update Scenario B individual badges
+        keys.forEach((k) => {
+          const badge = document.getElementById('scenB-out-' + k);
+          if (badge) {
+            badge.textContent = formatKg(calcB.byActivity[k]) + ' kg CO₂e';
+          }
+        });
+
+        // Render Visual Comparison Chart
+        const chartEl = document.getElementById('scenarioComparisonChart');
+        const maxVal = Math.max(calcA.totalKg, calcB.totalKg, 1);
+
+        const rows = [
+          { label: 'Total Weekly Footprint', valA: calcA.totalKg, valB: calcB.totalKg },
+          { label: 'Electricity (kWh)', valA: calcA.byActivity.electricity, valB: calcB.byActivity.electricity },
+          { label: 'Car Travel (km)', valA: calcA.byActivity.car, valB: calcB.byActivity.car },
+          { label: 'Public Transport (km)', valA: calcA.byActivity.transit, valB: calcB.byActivity.transit },
+          { label: 'Waste Generation (kg)', valA: calcA.byActivity.waste, valB: calcB.byActivity.waste }
+        ];
+
+        chartEl.innerHTML = rows.map((r) => {
+          const wA = Math.min((r.valA / maxVal) * 100, 100);
+          const wB = Math.min((r.valB / maxVal) * 100, 100);
+          return `
+            <div style="margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+              <div style="font-size:13px;font-weight:600;margin-bottom:8px;color:var(--ink);">${r.label}</div>
+              <div style="display:grid;grid-template-columns:130px 1fr 95px;align-items:center;gap:10px;margin-bottom:6px;font-size:12px;">
+                <span style="color:var(--muted);">Scenario A (Current)</span>
+                <div class="progress-track" style="height:10px;">
+                  <div class="progress-fill" style="width:${wA}%;background-color:var(--forest);"></div>
+                </div>
+                <span style="text-align:right;font-weight:600;">${formatKg(r.valA)} kg</span>
+              </div>
+              <div style="display:grid;grid-template-columns:130px 1fr 95px;align-items:center;gap:10px;font-size:12px;">
+                <span style="color:var(--emerald);font-weight:600;">Scenario B (Lower)</span>
+                <div class="progress-track" style="height:10px;">
+                  <div class="progress-fill" style="width:${wB}%;background-color:#52B788;"></div>
+                </div>
+                <span style="text-align:right;font-weight:700;color:var(--emerald);">${formatKg(r.valB)} kg</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Main Render Function
+      function renderAll() {
+        const calcA = computeScenario(appState.scenarioA);
+        const calcB = computeScenario(appState.scenarioB);
+        renderCalculatorPreview(calcA);
+        renderResultsDashboard(calcA);
+        renderScenarioComparison(calcA, calcB);
+      }
+
+      // Event Listeners Setup
+      function initEvents() {
+        // Sidebar navigation
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const page = btn.getAttribute('data-page');
+            if (page) switchPage(page);
+          });
+        });
+
+        // Mobile drawer toggle
+        const mobileBtn = document.getElementById('mobileMenuBtn');
+        const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('sidebarBackdrop');
+        if (mobileBtn) {
+          mobileBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+            backdrop.classList.toggle('open');
+          });
+        }
+        if (backdrop) {
+          backdrop.addEventListener('click', () => {
+            sidebar.classList.remove('open');
+            backdrop.classList.remove('open');
+          });
+        }
+
+        // Live input listeners for Calculator (Scenario A)
+        ['electricity', 'car', 'transit', 'waste'].forEach((key) => {
+          const inputEl = document.getElementById('input-' + key);
+          const wrapperEl = document.getElementById('field-' + key);
+          inputEl.addEventListener('input', () => {
+            const check = readValidatedInput(inputEl, wrapperEl);
+            if (check.valid) {
+              appState.scenarioA[key] = check.value;
+              saveState();
+              renderAll();
+            }
+          });
+        });
+
+        // Live input listeners for Scenario B
+        ['electricity', 'car', 'transit', 'waste'].forEach((key) => {
+          const inputEl = document.getElementById('scenB-' + key);
+          const wrapperEl = document.getElementById('field-scenB-' + key);
+          inputEl.addEventListener('input', () => {
+            const check = readValidatedInput(inputEl, wrapperEl);
+            if (check.valid) {
+              appState.scenarioB[key] = check.value;
+              saveState();
+              renderAll();
+            }
+          });
+        });
+
+        // Calculator Form Submit -> Calculate & Go to Results
+        document.getElementById('calculatorForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          let allValid = true;
+          ['electricity', 'car', 'transit', 'waste'].forEach((key) => {
+            const inputEl = document.getElementById('input-' + key);
+            const wrapperEl = document.getElementById('field-' + key);
+            const check = readValidatedInput(inputEl, wrapperEl);
+            if (!check.valid) {
+              allValid = false;
+            } else {
+              appState.scenarioA[key] = check.value;
+            }
+          });
+
+          if (!allValid) {
+            showToast('Please fix invalid or negative inputs before calculating.');
+            return;
+          }
+
+          saveState();
+          renderAll();
+          showToast('Weekly carbon footprint calculated and saved!');
+          switchPage('results');
+        });
+
+        // Reset Button
+        document.getElementById('resetBtn').addEventListener('click', () => {
+          appState.scenarioA = { electricity: 0, car: 0, transit: 0, waste: 0 };
+          syncInputsFromState();
+          saveState();
+          renderAll();
+          document.getElementById('dataStateBadge').textContent = 'Custom User Inputs (Reset to 0)';
+          showToast('Calculator inputs reset to zero.');
+        });
+
+        // Restore Sample Data Button
+        document.getElementById('restoreSampleBtn').addEventListener('click', () => {
+          appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+          syncInputsFromState();
+          saveState();
+          renderAll();
+          document.getElementById('dataStateBadge').textContent = 'Illustrative Sample Data Loaded';
+          showToast('Illustrative sample data restored.');
+        });
+
+        // Required 10 km Car Travel Demo Button (10 km × 0.10 = 1.00 kg CO2e)
+        document.getElementById('loadDemo10kmBtn').addEventListener('click', () => {
+          appState.scenarioA = { electricity: 0, car: 10, transit: 0, waste: 0 };
+          syncInputsFromState();
+          saveState();
+          renderAll();
+          document.getElementById('dataStateBadge').textContent = '10 km Car Demo (10 km × 0.10 = 1.00 kg CO₂e)';
+          showToast('Loaded required demo: 10 km × 0.10 kg CO₂e/km = 1.00 kg CO₂e');
+        });
+
+        // Return to Calculator buttons on Results page
+        document.getElementById('returnToCalcBtn').addEventListener('click', () => switchPage('calculator'));
+        document.getElementById('emptyReturnCalcBtn').addEventListener('click', () => switchPage('calculator'));
+
+        // Reset Scenario B to Smart Lower-Impact Target (30% reduction from current Scenario A)
+        document.getElementById('syncScenarioBBtn').addEventListener('click', () => {
+          appState.scenarioB = {
+            electricity: Number((appState.scenarioA.electricity * 0.7).toFixed(1)),
+            car: Number((appState.scenarioA.car * 0.3).toFixed(1)),
+            transit: Number((appState.scenarioA.transit * 0.85).toFixed(1)),
+            waste: Number((appState.scenarioA.waste * 0.5).toFixed(1))
+          };
+          syncInputsFromState();
+          saveState();
+          renderAll();
+          showToast('Scenario B updated to a lower-impact target lifestyle.');
+        });
+      }
+
+      // Initialize Application & Flowing Stars Background
+      function createFlowingStars() {
+        const container = document.getElementById('starContainer');
+        if (!container) return;
+        const starCount = 30;
+        const starSymbols = ['★', '✦', '✧', '✶', '❇'];
+
+        for (let i = 0; i < starCount; i++) {
+          const star = document.createElement('div');
+          star.className = 'star';
+          const symbol = starSymbols[Math.floor(Math.random() * starSymbols.length)];
+          star.textContent = symbol;
+
+          const left = Math.random() * 100;
+          const duration = 5 + Math.random() * 7; // 5s to 12s duration
+          const delay = Math.random() * 8; // 0s to 8s initial delay
+          const fontSize = 10 + Math.random() * 14; // 10px to 24px
+
+          star.style.left = `${left}%`;
+          star.style.animationDuration = `${duration}s`;
+          star.style.animationDelay = `${delay}s`;
+          star.style.fontSize = `${fontSize}px`;
+
+          container.appendChild(star);
+        }
+      }
+
+      syncInputsFromState();
+      initEvents();
+      createFlowingStars();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
