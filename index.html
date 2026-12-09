@@ -578,6 +578,38 @@
       100% { transform: translateY(10px) scale(0.85); }
     }
 
+    /* High-contrast SVG text styles for Light & Dark mode */
+    .hero-photo-wrapper text {
+      font-family: var(--font);
+      transition: fill 0.3s ease;
+    }
+
+    .svg-text-title {
+      fill: var(--ink);
+      font-weight: 700;
+    }
+
+    .svg-text-sub {
+      fill: var(--forest);
+      font-weight: 600;
+    }
+
+    [data-theme="light"] .svg-text-title {
+      fill: #064E3B !important;
+    }
+
+    [data-theme="light"] .svg-text-sub {
+      fill: #047857 !important;
+    }
+
+    [data-theme="dark"] .svg-text-title {
+      fill: #F0FDF4 !important;
+    }
+
+    [data-theme="dark"] .svg-text-sub {
+      fill: #34D399 !important;
+    }
+
     /* Cards & Grid Layouts */
     .card {
       background-color: var(--surface);
@@ -1564,6 +1596,10 @@
                       <stop offset="50%" stop-color="#10B981"/>
                       <stop offset="100%" stop-color="#059669"/>
                     </linearGradient>
+                    <linearGradient id="badgeFootprintGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#059669"/>
+                      <stop offset="100%" stop-color="#10B981"/>
+                    </linearGradient>
                     <filter id="glowFilter" x="-20%" y="-20%" width="140%" height="140%">
                       <feGaussianBlur stdDeviation="6" result="blur"/>
                       <feComposite in="SourceGraphic" in2="blur" operator="over"/>
@@ -1607,8 +1643,8 @@
                     <rect width="134" height="40" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1"/>
                     <circle cx="22" cy="20" r="11" fill="var(--emerald-light)"/>
                     <path d="M 21 14 L 17 21 L 21 21 L 20 26 L 25 19 L 21 19 Z" fill="var(--forest)"/>
-                    <text x="40" y="19" fill="var(--ink)" font-size="11" font-weight="700">Electricity</text>
-                    <text x="40" y="31" fill="var(--forest)" font-size="10" font-weight="600">0.70 kg / kWh</text>
+                    <text x="40" y="19" class="svg-text-title" font-size="11">Electricity</text>
+                    <text x="40" y="31" class="svg-text-sub" font-size="10">0.70 kg / kWh</text>
                   </g>
 
                   <!-- Badge 2: Car Travel 10 km Demo -->
@@ -1616,13 +1652,13 @@
                     <rect width="144" height="40" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1"/>
                     <circle cx="22" cy="20" r="11" fill="var(--emerald-light)"/>
                     <path d="M 16 22 C 16 22, 17 17, 22 17 C 27 17, 28 22, 28 22" stroke="var(--forest)" stroke-width="1.6" fill="none"/>
-                    <text x="40" y="19" fill="var(--ink)" font-size="11" font-weight="700">Car Travel (10 km)</text>
-                    <text x="40" y="31" fill="var(--forest)" font-size="10" font-weight="600">= 1.00 kg CO₂e</text>
+                    <text x="40" y="19" class="svg-text-title" font-size="11">Car Travel (10 km)</text>
+                    <text x="40" y="31" class="svg-text-sub" font-size="10">= 1.00 kg CO₂e</text>
                   </g>
 
                   <!-- Badge 3: Total Footprint -->
                   <g transform="translate(20, 246)">
-                    <rect width="150" height="44" rx="12" fill="linear-gradient(135deg, var(--forest) 0%, var(--emerald) 100%)"/>
+                    <rect width="150" height="44" rx="12" fill="url(#badgeFootprintGrad)"/>
                     <text x="14" y="19" fill="rgba(255,255,255,0.85)" font-size="10" font-weight="700" letter-spacing="0.04em">WEEKLY FOOTPRINT</text>
                     <text x="14" y="36" fill="#FFFFFF" font-size="16" font-weight="800">23.10 kg CO₂e</text>
                   </g>
@@ -1632,8 +1668,8 @@
                     <rect width="134" height="40" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1"/>
                     <circle cx="22" cy="20" r="11" fill="var(--emerald-light)"/>
                     <path d="M 17 16 L 27 16 M 19 16 L 20 24 L 24 24 L 25 16" stroke="var(--forest)" stroke-width="1.6" stroke-linecap="round"/>
-                    <text x="40" y="19" fill="var(--ink)" font-size="11" font-weight="700">Waste Factor</text>
-                    <text x="40" y="31" fill="var(--forest)" font-size="10" font-weight="600">0.50 kg / kg</text>
+                    <text x="40" y="19" class="svg-text-title" font-size="11">Waste Factor</text>
+                    <text x="40" y="31" class="svg-text-sub" font-size="10">0.50 kg / kg</text>
                   </g>
                 </svg>
               </div>
@@ -2391,6 +2427,7 @@
         const current = document.documentElement.getAttribute('data-theme') || 'light';
         const next = current === 'dark' ? 'light' : 'dark';
         setTheme(next);
+        renderAll();
         showToast(`Switched to ${next === 'dark' ? 'Dark' : 'Light'} theme`);
       }
 
